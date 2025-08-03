@@ -274,3 +274,44 @@ namespace ContentDeliveryApi.GraphQL
     }
 }
 ```
+## Step 6: Running the project
+1. Run
+```sh
+dotnet build
+dotnet run
+```
+
+Now, from bruno/postman -> GraphQL
+and POST following url: localhost:5143/graphql
+and the POST body
+
+```graphql
+query {
+  allContent {
+    id
+    title
+    body
+    tags
+    createdAt
+  }
+}
+```
+
+For specific content:
+```graphql
+query {
+  content(id: "97a3722d-c6dd-4f67-9f50-de73d30d8986") {
+    id
+    title
+    body
+    tags
+    createdAt
+  }
+}
+```
+
+2. To test redis caching
+
+```sh
+redis-cli -h localhost -p 6379 GET content:all
+```

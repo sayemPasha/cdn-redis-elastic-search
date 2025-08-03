@@ -10,4 +10,7 @@ To see the status of docker
 docker ps
 ```
 
-
+Kill a dotnet process from terminal
+```sh
+pkill -f "dotnet run"
+```
