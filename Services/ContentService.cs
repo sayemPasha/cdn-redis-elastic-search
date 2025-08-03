@@ -4,6 +4,8 @@ using Microsoft.EntityFrameworkCore;
 using System;
 using System.Linq;
 using System.Threading.Tasks;
+using ContentDeliveryApi.Data;
+using ContentDeliveryApi.Models;
 
 
 
@@ -67,5 +69,24 @@ namespace ContentDeliveryApi.Services
             );
             return response.Documents;
         }
+
+        public async Task<List<Content>> GetAllContentAsync()
+        {
+            string cacheKey = "content:all";
+            string cached = await _redis.StringGetAsync(cacheKey);
+            if (!string.IsNullOrEmpty(cached))
+                return System.Text.Json.JsonSerializer.Deserialize<List<Content>>(cached);
+
+            var contents = await _dbContext.Content.ToListAsync();
+            if (contents.Any())
+                await _redis.StringSetAsync(cacheKey, System.Text.Json.JsonSerializer.Serialize(contents), TimeSpan.FromMinutes(5));
+
+            return contents;
+        }
+
+        // public async Task<List<Content>> GetAllContentAsync()
+        // {
+        //     return await _dbContext.Content.ToListAsync();
+        // }
     }
 }
